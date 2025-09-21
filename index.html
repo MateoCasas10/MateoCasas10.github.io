@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>char vs String en Arduino</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 600px;
+        }
+        
+        .char-section, .string-section {
+            padding: 30px;
+            position: relative;
+        }
+        
+        .char-section {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            border-right: 3px solid #ddd;
+        }
+        
+        .string-section {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+        
+        .type-title {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #333;
+        }
+        
+        .example-box {
+            background: rgba(255,255,255,0.9);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .code {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        
+        .highlight {
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        .property {
+            margin: 10px 0;
+            padding: 8px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 5px;
+            border-left: 4px solid #007acc;
+        }
+        
+        .interactive-section {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+        }
+        
+        .test-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .input-box {
+            background: white;
+            color: #333;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .input-box input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            margin: 5px 0;
+        }
+        
+        .result {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+            min-height: 60px;
+        }
+        
+        .btn {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #007acc;
+            transform: translateY(-2px);
+        }
+        
+        .memory-visual {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+        
+        .memory-block {
+            width: 30px;
+            height: 30px;
+            background: #007acc;
+            margin: 2px;
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .memory-multiple {
+            background: #ff6b6b;
+        }
+        
+        .quiz-question {
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            padding: 25px;
+            margin: 15px 0;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .quiz-question.active {
+            display: block;
+            animation: slideIn 0.5s ease-in-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .quiz-option {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+        
+        .quiz-option:hover {
+            background: #e9ecef;
+            border-color: #007acc;
+            transform: translateY(-2px);
+        }
+        
+        .quiz-option.selected {
+            background: #007acc;
+            color: white;
+            border-color: #0056b3;
+        }
+        
+        .quiz-option.correct {
+            background: #28a745;
+            color: white;
+            border-color: #1e7e34;
+        }
+        
+        .quiz-option.incorrect {
+            background: #dc3545;
+            color: white;
+            border-color: #c82333;
+        }
+        
+        .quiz-explanation {
+            background: #fff3cd;
+            border: 2px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .quiz-explanation.show {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .question-counter {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .char-section {
+                border-right: none;
+                border-bottom: 3px solid #ddd;
+            }
+            
+            .test-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .quiz-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔤 char vs String en Arduino</h1>
+            <p>Aprende las diferencias entre estos tipos de Variable</p>
+        </div>
+        
+        <div class="content">
+            <div class="char-section">
+                <div class="type-title">char</div>
+                
+                <div class="example-box">
+                    <h3>📝 Como se usa</h3>
+                    <div class="code">char <span class="highlight">Direccion</span> = Serial.read();</div>
+                    
+                    <div class="property">
+                        <strong>🎯 Qué es:</strong> Un solo carácter (1 byte)
+                    </div>
+                    <div class="property">
+                        <strong>💾 Almacenamiento:</strong> 1 byte de memoria
+                        <div class="memory-visual">
+                            <div class="memory-block">A</div>
+                            <span style="margin-left: 10px;">= 1 byte</span>
+                        </div>
+                    </div>
+                    <div class="property">
+                        <strong>✅ Valores:</strong> Letras, números, símbolos individuales
+                    </div>
+                    <div class="property">
+                        <strong>🔸 Comillas:</strong> Se usan comillas simples <code>' '</code>
+                    </div>
+                </div>
+                
+                <div class="example-box">
+                    <h3>📋 Ejemplos</h3>
+                    <div class="code">
+char letra = <span class="highlight">'A'</span>;<br>
+char numero = <span class="highlight">'5'</span>;<br>
+char simbolo = <span class="highlight">'#'</span>;<br>
+char direccion = <span class="highlight">'F'</span>;
+                    </div>
+                </div>
+            </div>
+            
+            <div class="string-section">
+                <div class="type-title">String</div>
+                
+                <div class="example-box">
+                    <h3>📝 Como se usa</h3>
+                    <div class="code">String <span class="highlight">mensaje</span> = "Hola Arduino";</div>
+                    
+                    <div class="property">
+                        <strong>🎯 Qué es:</strong> Un array de caracteres (cadena de texto)
+                    </div>
+                    <div class="property">
+                        <strong>💾 Almacenamiento:</strong> Variable, ocupa más memoria
+                        <div class="memory-visual">
+                            <div class="memory-block memory-multiple">H</div>
+                            <div class="memory-block memory-multiple">o</div>
+                            <div class="memory-block memory-multiple">l</div>
+                            <div class="memory-block memory-multiple">a</div>
+                            <span style="margin-left: 10px;">= 4+ bytes</span>
+                        </div>
+                    </div>
+                    <div class="property">
+                        <strong>✅ Valores:</strong> Múltiples caracteres formando texto
+                    </div>
+                    <div class="property">
+                        <strong>🔸 Comillas:</strong> Se usan comillas dobles <code>" "</code>
+                    </div>
+                </div>
+                
+                <div class="example-box">
+                    <h3>📋 Ejemplos</h3>
+                    <div class="code">
+String comando = <span class="highlight">"Adelante"</span>;<br>
+String codigo = <span class="highlight">"123ABC"</span>;<br>
+String saludo = <span class="highlight">"Hola"</span>;<br>
+String mensaje = <span class="highlight">"Motor activado"</span>;
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="interactive-section">
+            <h2 style="text-align: center; margin-bottom: 20px;">🧪 Prueba Interactiva</h2>
+            <p style="text-align: center; margin-bottom: 20px;">Ingresa valores y ve la diferencia:</p>
+            
+            <div class="test-container">
+                <div class="input-box">
+                    <h3>char</h3>
+                    <input type="text" id="charInput" placeholder="Ingresa UN carácter (ej: A)" maxlength="1">
+                    <button class="btn" onclick="testChar()">Probar char</button>
+                    <div class="result" id="charResult">
+                        // El resultado aparecerá aquí
+                    </div>
+                </div>
+                
+                <div class="input-box">
+                    <h3>String</h3>
+                    <input type="text" id="stringInput" placeholder="Ingresa texto (ej: Hola Arduino)">
+                    <button class="btn" onclick="testString()">Probar String</button>
+                    <div class="result" id="stringResult">
+                        // El resultado aparecerá aquí
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="btn" onclick="showComparison()" style="background: #ff6b6b; font-size: 1.2em; padding: 15px 30px;">
+                    📊 Ver Comparación Completa
+                </button>
+            </div>
+            
+            <!-- Nueva sección de preguntas -->
+            <div style="background: rgba(255,255,255,0.1); padding: 30px; border-radius: 15px; margin-top: 30px;">
+                <h2 style="text-align: center; margin-bottom: 25px;">🤔 ¿Cuál Debo Usar en Arduino?</h2>
+                <p style="text-align: center; margin-bottom: 30px; font-size: 1.1em;">
+                    Responde las siguientes situaciones y descubre cuál es la mejor opción:
+                </p>
+                
+                <div id="questions-container">
+                    <!-- Las preguntas se generarán aquí -->
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn" onclick="startQuiz()" style="background: #28a745; font-size: 1.1em; padding: 12px 25px;">
+                        🚀 Comenzar Quiz
+                    </button>
+                    <button class="btn" onclick="resetQuiz()" style="background: #6c757d; font-size: 1.1em; padding: 12px 25px;">
+                        🔄 Reiniciar
+                    </button>
+                </div>
+                
+                <div id="quiz-results" style="display: none; margin-top: 30px; background: rgba(0,0,0,0.2); padding: 20px; border-radius: 10px;">
+                    <!-- Los resultados aparecerán aquí -->
+                </div>
+            </div>
+            
+            <div id="comparison" style="display: none; margin-top: 30px; background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+                <h3>📊 Comparación Directa</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                    <div>
+                        <h4>char 'A'</h4>
+                        <p>✅ Memoria: 1 byte</p>
+                        <p>✅ Velocidad: Muy rápida</p>
+                        <p>✅ Uso: Comandos simples</p>
+                        <p>❌ Limitación: Solo 1 carácter</p>
+                    </div>
+                    <div>
+                        <h4>String "Arduino"</h4>
+                        <p>⚠️ Memoria: 7+ bytes</p>
+                        <p>⚠️ Velocidad: Más lenta</p>
+                        <p>✅ Uso: Mensajes complejos</p>
+                        <p>✅ Ventaja: Texto completo</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function testChar() {
+            const input = document.getElementById('charInput').value;
+            const result = document.getElementById('charResult');
+            
+            if (input.length === 0) {
+                result.innerHTML = "❌ Error: Debes ingresar un carácter";
+                result.style.background = "#ff6b6b";
+            } else if (input.length > 1) {
+                result.innerHTML = `❌ Error: char solo puede almacenar 1 carácter<br>Ingresaste: "${input}" (${input.length} caracteres)`;
+                result.style.background = "#ff6b6b";
+            } else {
+                result.innerHTML = `✅ char miVariable = '${input}';<br>Memoria usada: 1 byte<br>Valor ASCII: ${input.charCodeAt(0)}`;
+                result.style.background = "#2d3748";
+            }
+        }
+        
+        function testString() {
+            const input = document.getElementById('stringInput').value;
+            const result = document.getElementById('stringResult');
+            
+            if (input.length === 0) {
+                result.innerHTML = "❌ Ingresa algún texto para probar";
+                result.style.background = "#ff6b6b";
+            } else {
+                const memoryUsed = input.length + 1; // +1 for null terminator
+                result.innerHTML = `✅ String miVariable = "${input}";<br>Caracteres: ${input.length}<br>Memoria usada: ~${memoryUsed} bytes`;
+                result.style.background = "#2d3748";
+            }
+        }
+        
+        function showComparison() {
+            const comparison = document.getElementById('comparison');
+            if (comparison.style.display === 'none') {
+                comparison.style.display = 'block';
+            } else {
+                comparison.style.display = 'none';
+            }
+        }
+        
+        // Ejemplos automáticos al cargar
+        window.onload = function() {
+            document.getElementById('charInput').value = 'A';
+            document.getElementById('stringInput').value = 'Hola Arduino';
+            testChar();
+            testString();
+            loadQuestions();
+        }
+        
+        // Sistema de Quiz
+        let currentQuestion = 0;
+        let score = 0;
+        let questions = [
+            {
+                question: "🤖 Quieres leer comandos simples del puerto serial para controlar un robot (A = Adelante, R = Retroceder, I = Izquierda, D = Derecha, P = Parar). ¿Qué usarías?",
+                options: [
+                    { text: 'char direccion = Serial.read();', correct: true },
+                    { text: 'String direccion = Serial.readString();', correct: false },
+                    { text: 'char direccion = "F";', correct: false },
+                    { text: 'String direccion = \'F\';', correct: false }
+                ],
+                explanation: "✅ CORRECTO: char es perfecto para comandos simples de 1 carácter. Serial.read() devuelve un char, y usar comillas simples ' ' es la sintaxis correcta para char. ¡Además consume solo 1 byte!"
+            },
+            {
+                question: "💡 Necesitas enviar mensajes informativos por serial como (LED encendido), (Sensor activado). ¿Qué usarías?",
+                options: [
+                    { text: 'char mensaje = "LED encendido";', correct: false },
+                    { text: 'String mensaje = "LED encendido";', correct: true },
+                    { text: 'char mensaje = \'L\';', correct: false },
+                    { text: 'String mensaje = \'LED encendido\';', correct: false }
+                ],
+                explanation: "✅ CORRECTO: String es ideal para mensajes largos con múltiples caracteres. Se usan comillas dobles \" \" para String. char no puede almacenar texto largo."
+            },
+            {
+                question: "🎮 Tu Arduino debe responder rápidamente a teclas de control (W, A, S, D) en un juego. ¿Cuál es más eficiente?",
+                options: [
+                    { text: 'String tecla = "W";', correct: false },
+                    { text: 'char tecla = \'W\';', correct: true },
+                    { text: 'char tecla = "W";', correct: false },
+                    { text: 'String tecla = \'W\';', correct: false }
+                ],
+                explanation: "✅ CORRECTO: char con comillas simples ' ' es mucho más rápido y eficiente. Usa solo 1 byte vs múltiples bytes de String. ¡Perfecto para respuesta rápida!"
+            },
+            {
+                question: "📟 Estás leyendo datos del serial carácter por carácter y quieres almacenar cada uno. ¿Cuál es la mejor práctica?",
+                options: [
+                    { text: 'String dato = Serial.read();', correct: false },
+                    { text: 'char dato = Serial.read();', correct: true },
+                    { text: 'char dato = Serial.readString();', correct: false },
+                    { text: 'String dato = \'X\';', correct: false }
+                ],
+                explanation: "✅ CORRECTO: Serial.read() devuelve un char (1 byte). Es más eficiente almacenarlo como char con comillas simples. ¡No desperdicies memoria!"
+            },
+            {
+                question: "⚡ En un proyecto con memoria limitada, necesitas almacenar el estado de un motor ('A'=activo, 'I'=inactivo). ¿Qué eliges?",
+                options: [
+                    { text: 'String estado = "A";', correct: false },
+                    { text: 'char estado = \'A\';', correct: true },
+                    { text: 'char estado = "A";', correct: false },
+                    { text: 'String estado = \'A\';', correct: false }
+                ],
+                explanation: "✅ CORRECTO: char con comillas simples ' ' usa solo 1 byte. String usaría muchos bytes más para almacenar el mismo dato. ¡Eficiencia de memoria!"
+            }
+        ];
+        
+        function loadQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'quiz-question';
+                questionDiv.id = `question-${index}`;
+                
+                questionDiv.innerHTML = `
+                    <div class="question-counter">Pregunta ${index + 1} de ${questions.length}</div>
+                    <h3>${q.question}</h3>
+                    <div class="quiz-options">
+                        ${q.options.map((option, optionIndex) => `
+                            <div class="quiz-option" onclick="selectOption(${index}, ${optionIndex})">
+                                <strong>${String.fromCharCode(65 + optionIndex)}):</strong> ${option.text}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="quiz-explanation" id="explanation-${index}">
+                        <strong>💡 Explicación:</strong><br>
+                        ${q.explanation}
+                    </div>
+                `;
+                
+                container.appendChild(questionDiv);
+            });
+        }
+        
+        function startQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            
+            // Ocultar todas las preguntas
+            document.querySelectorAll('.quiz-question').forEach(q => {
+                q.classList.remove('active');
+                q.querySelectorAll('.quiz-option').forEach(opt => {
+                    opt.classList.remove('selected', 'correct', 'incorrect');
+                });
+                q.querySelector('.quiz-explanation').classList.remove('show');
+            });
+            
+            document.getElementById('quiz-results').style.display = 'none';
+            
+            // Mostrar primera pregunta
+            showQuestion(currentQuestion);
+        }
+        
+        function showQuestion(index) {
+            if (index < questions.length) {
+                document.getElementById(`question-${index}`).classList.add('active');
+            }
+        }
+        
+        function selectOption(questionIndex, optionIndex) {
+            const question = questions[questionIndex];
+            const options = document.querySelectorAll(`#question-${questionIndex} .quiz-option`);
+            const explanation = document.getElementById(`explanation-${questionIndex}`);
+            
+            // Marcar opción seleccionada
+            options[optionIndex].classList.add('selected');
+            
+            // Mostrar respuestas correctas/incorrectas
+            setTimeout(() => {
+                options.forEach((opt, idx) => {
+                    if (question.options[idx].correct) {
+                        opt.classList.add('correct');
+                        opt.classList.remove('selected');
+                    } else if (idx === optionIndex && !question.options[idx].correct) {
+                        opt.classList.add('incorrect');
+                    }
+                    opt.style.pointerEvents = 'none'; // Deshabilitar clicks
+                });
+                
+                if (question.options[optionIndex].correct) {
+                    score++;
+                }
+                
+                explanation.classList.add('show');
+                
+                // Avanzar a siguiente pregunta
+                setTimeout(() => {
+                    document.getElementById(`question-${questionIndex}`).classList.remove('active');
+                    currentQuestion++;
+                    
+                    if (currentQuestion < questions.length) {
+                        showQuestion(currentQuestion);
+                    } else {
+                        showResults();
+                    }
+                }, 3000);
+                
+            }, 500);
+        }
+        
+        function showResults() {
+            const resultsDiv = document.getElementById('quiz-results');
+            const percentage = Math.round((score / questions.length) * 100);
+            
+            let message = '';
+            let badge = '';
+            
+            if (percentage >= 80) {
+                message = '🎉 ¡Excelente! Dominas las diferencias entre char y String en Arduino.';
+                badge = 'Experto Arduino';
+            } else if (percentage >= 60) {
+                message = '👍 Buen trabajo! Entiendes los conceptos básicos, pero repasa algunos puntos.';
+                badge = 'Arduino Intermedio';
+            } else {
+                message = '📚 Necesitas practicar más. Revisa la teoría y vuelve a intentar.';
+                badge = 'Arduino Principiante';
+            }
+            
+            resultsDiv.innerHTML = `
+                <div style="text-align: center;">
+                    <div class="score-badge">${score}/${questions.length} - ${percentage}%</div>
+                    <h3 style="margin: 20px 0; color: white;">${badge}</h3>
+                    <p style="font-size: 1.1em; margin-bottom: 20px;">${message}</p>
+                    
+                    <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; text-align: left;">
+                        <h4 style="color: #ffd700; margin-bottom: 15px;">🎯 Puntos Clave Recordados:</h4>
+                        <ul style="list-style: none; padding: 0;">
+                            <li>✅ <strong>char</strong> para caracteres individuales con comillas simples <code>' '</code></li>
+                            <li>✅ <strong>String</strong> para texto largo con comillas dobles <code>" "</code></li>
+                            <li>✅ <strong>Serial.read()</strong> devuelve char, úsalo como char</li>
+                            <li>✅ <strong>char</strong> es más eficiente en memoria y velocidad</li>
+                            <li>✅ Usa <strong>char</strong> para comandos simples en Arduino</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            resultsDiv.style.display = 'block';
+        }
+        
+        function resetQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            
+            // Restaurar estado inicial
+            document.querySelectorAll('.quiz-question').forEach((q, index) => {
+                q.classList.remove('active');
+                q.querySelectorAll('.quiz-option').forEach(opt => {
+                    opt.classList.remove('selected', 'correct', 'incorrect');
+                    opt.style.pointerEvents = 'auto';
+                });
+                q.querySelector('.quiz-explanation').classList.remove('show');
+            });
+            
+            document.getElementById('quiz-results').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
